@@ -1,0 +1,19 @@
+{
+  "threat_threshold": 75,
+  "worker_threads": 4,
+  "stats_interval_sec": 1,
+  "loss_warning_threshold_pct": 3.0,
+  "loss_critical_threshold_pct": 8.0,
+  "blocked_ips": [
+    "10.0.0.99"
+  ],
+  "blocked_domains": [
+    "malware.test"
+  ],
+  "blocked_apps": [
+    "BITTORRENT"
+  ],
+  "blocked_ports": [
+    4444
+  ]
+}

@@ -1,0 +1,12 @@
+# Core dashboard
+streamlit==1.66.1
+
+# Data processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Charts
+matplotlib>=3.7.0
+
+# ML model training (optional — models already pre-trained in models/)
+scikit-learn>=1.3.0

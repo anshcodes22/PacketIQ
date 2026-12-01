@@ -1,0 +1,14 @@
+.venv/
+capture-agent/.venv/
+frontend/node_modules/
+frontend/dist/
+.env
+backend/.env
+capture-agent/config.env
+__pycache__/
+*.pyc
+.git/
+data/pcaps/*
+data/reports/*
+*.pcap
+*.pcapng

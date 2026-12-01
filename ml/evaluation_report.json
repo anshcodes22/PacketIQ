@@ -1,0 +1,15 @@
+{
+  "classifier": {
+    "accuracy": 0.6948,
+    "macro_f1": 0.6407009899414436,
+    "weighted_f1": 0.6937024079609891
+  },
+  "anomaly_detector": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "false_positive_rate": 0.0,
+    "benign_total": 2023,
+    "false_positives": 0
+  }
+}
