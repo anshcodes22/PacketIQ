@@ -892,6 +892,24 @@ async def async_main() -> int:
         )
         return 1
 
+    # Prevent multiple CaptureAgent instances with the same AGENT_ID on one Linux host
+    lock_file = None
+    try:
+        import fcntl
+        safe_id = re.sub(r"[^a-zA-Z0-9._-]", "_", config.agent_id)
+        lock_path = f"/tmp/packetiq-agent-{safe_id}.lock"
+        lock_file = open(lock_path, "w")
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        lock_file.write(f"{os.getpid()}\n")
+        lock_file.flush()
+    except OSError:
+        logging.getLogger("PacketIQ.CaptureAgent").error(
+            f"Another CaptureAgent instance for '{config.agent_id}' is already running on this host. Exiting."
+        )
+        if lock_file:
+            lock_file.close()
+        return 1
+
     agent = CaptureAgent(config)
     loop = asyncio.get_running_loop()
 

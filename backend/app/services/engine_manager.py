@@ -504,11 +504,20 @@ class EngineManager:
             owner_id = self.agent_manager.get_session_owner(sid) if sid is not None else None
             agent = self.agent_manager.agents.get(owner_id) if owner_id else None
 
-            if agent and agent.is_online() and sid is not None:
+            # Fallback: if session_id was lost (e.g. backend restart) or desynced,
+            # still stop any connected agent whose engine_state is active.
+            if agent is None:
+                for candidate in self.agent_manager.agents.values():
+                    if candidate.is_online() and candidate.engine_state in ("STARTING", "RUNNING", "PAUSED"):
+                        agent = candidate
+                        break
+
+            if agent and agent.is_online():
+                stop_sid = sid if agent.current_session_id == sid else agent.current_session_id
                 cmd = StopCaptureCommand(
-                    command_id=f"stop-{sid}",
+                    command_id=f"stop-{stop_sid or 'orphan'}",
                     agent_id=agent.agent_id,
-                    session_id=sid,
+                    session_id=stop_sid,
                 )
                 try:
                     await self.agent_manager.send_command(agent.agent_id, cmd.model_dump())

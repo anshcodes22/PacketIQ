@@ -384,6 +384,20 @@ class RemoteAgentManager:
                             error=msg.error,
                         )
                 elif (
+                    msg.engine_state in ("RUNNING", "PAUSED")
+                    and (
+                        self.event_processor.session_id is None
+                        or self.event_processor.capture_state in ("IDLE", "STOPPED", "FAILED")
+                    )
+                ):
+                    # Orphaned engine running on agent (e.g. backend restarted mid-capture):
+                    # stop it cleanly in the background so the agent returns to IDLE.
+                    logger.warning(
+                        f"Agent '{agent_id}' reported orphaned {msg.engine_state} engine "
+                        f"(agent session={msg.session_id}); issuing stop_capture"
+                    )
+                    asyncio.create_task(self._stop_orphaned_agent_engine(agent_id, msg.session_id))
+                elif (
                     msg.engine_state == "IDLE"
                     and agent.current_session_id is not None
                     and msg.session_id is None
@@ -538,3 +552,23 @@ class RemoteAgentManager:
             return ack
         finally:
             self.pending_commands.pop(cmd_id, None)
+
+    async def _stop_orphaned_agent_engine(self, agent_id: str, session_id: Optional[int]) -> None:
+        try:
+            await self.send_command(
+                agent_id,
+                {
+                    "type": "stop_capture",
+                    "command_id": f"stop-orphan-{uuid.uuid4().hex[:8]}",
+                    "agent_id": agent_id,
+                    "session_id": session_id,
+                },
+            )
+            agent = self.agents.get(agent_id)
+            if agent:
+                agent.current_session_id = None
+                agent.current_interface = None
+                agent.engine_state = "IDLE"
+            await self._broadcast_status()
+        except Exception as e:
+            logger.warning(f"Failed stopping orphaned engine on '{agent_id}': {e}")

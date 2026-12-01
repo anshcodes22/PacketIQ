@@ -176,7 +176,7 @@ class StopCaptureCommand(BaseModel):
     type: Literal["stop_capture"] = "stop_capture"
     command_id: str
     agent_id: str
-    session_id: int
+    session_id: Optional[int] = None
     timestamp: str = Field(default_factory=utc_now_iso)
 
 
