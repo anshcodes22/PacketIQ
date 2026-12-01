@@ -1,5 +1,6 @@
 #include "fast_path.h"
 #include "ai_engine.h"
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 #include <iomanip>

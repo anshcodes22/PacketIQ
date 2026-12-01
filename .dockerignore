@@ -1,5 +1,6 @@
 .venv/
 capture-agent/.venv/
+engine/build/
 frontend/node_modules/
 frontend/dist/
 .env

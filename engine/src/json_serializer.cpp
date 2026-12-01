@@ -1,4 +1,5 @@
 #include "json_serializer.h"
+#include <algorithm>
 #include <sstream>
 #include <iomanip>
 #include <chrono>
